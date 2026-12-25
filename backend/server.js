@@ -17,6 +17,30 @@ app.get('/products', async (req, res)=>{
   }
 })
 
+app.post('/products', async (req, res)=>{
+  const { name, calories, protein, carbs, fat } = req.body;
+
+   const result = await pool.query(
+      `INSERT INTO products (name, calories, protein, carbs, fat)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING *`,
+      [name, calories, protein, carbs, fat]
+    );
+
+      res.status(201).json(result.rows[0]);
+})
+
+app.delete('/products/:id', async (req, res)=>{
+  const id = req.params.id;
+
+  await pool.query('DELETE FROM products WHERE id = $1',
+      [id])
+  
+  res.status(200).json({ message: 'Product deleted' });
+  });
+
+
+
 app.listen(port, () => {
   console.log(`Server running on ${port}`)
 })
