@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 function App() {
 
   const [products, setProducts] = useState([]);
+  const [meals, setMeals] = useState([]);
   const [search, isSearching] = useState('');
 
   async function addProduct(formData) {
@@ -41,6 +42,17 @@ function App() {
       setProducts(data);
   }
 
+  async function getMeals(){
+    const response = await fetch("http://localhost:3000/meals");
+    const data = await response.json();
+
+    setMeals(data);
+  }
+
+ useEffect(() => {
+    getMeals();
+  }, []);
+
  useEffect(() => {
     getProducts();
   }, []);
@@ -49,20 +61,20 @@ function App() {
   <>
   <input type="text" onChange={(e)=>{isSearching(e.target.value)}} value={search} />
 
-  <form action={addProduct} method='post' >
-    <label for='name'></label>
+  <form action={addProduct} >
+    <label htmlFor='name'></label>
     <input type="text" required name='name' />
 
-    <label for='calories'></label>
+    <label htmlFor='calories'></label>
     <input type="number"  required name='calories' />
 
-    <label for='protein'></label>
+    <label htmlFor='protein'></label>
     <input type="number" required name='protein' />
 
-    <label for='carbs'></label>
+    <label htmlFor='carbs'></label>
     <input type="number" required name='carbs' />
 
-    <label for='fat'></label>
+    <label htmlFor='fat'></label>
     <input type="number" required name='fat' />
     
    <button type="submit">Add product</button>
@@ -100,7 +112,13 @@ function App() {
   </div>
   )}
 
- 
+  <div>
+    {meals.map((meal)=> (
+      <ul key={meal.id}>
+        <li>{meal.name}</li>
+      </ul>
+    ))}
+  </div>
   </>
   )
 }
