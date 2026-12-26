@@ -74,7 +74,61 @@ app.get('/meal_products/:id', async (req, res)=>{
     res.json(result.rows);
 })
 
+app.post('/meals', async (req, res) => {
+  const { name, products } = req.body;
 
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const mealResult = await client.query(
+      `INSERT INTO meals (name)
+       VALUES ($1)
+       RETURNING id`,
+      [name]
+    );
+
+    const mealId = mealResult.rows[0].id;
+
+    for (const product of products) {
+      await client.query(
+        `INSERT INTO meal_products
+         (meal_id, product_id, quantity_grams)
+         VALUES ($1, $2, $3)`,
+        [
+          mealId,
+          product.product_id,
+          product.quantity_grams
+        ]
+      );
+    }
+
+    await client.query('COMMIT');
+
+    res.status(201).json({
+      message: 'Meal created successfully',
+      mealId
+    });
+
+  } catch (error) {
+    await client.query('ROLLBACK');
+
+    console.error(error);
+    res.status(500).json({ error: 'Could not create meal' });
+
+  } finally {
+    client.release();
+  }
+});
+
+app.delete('/meals/:id', async (req, res)=> {
+  const id = req.params.id;
+
+  await pool.query('DELETE FROM meals WHERE id = $1', [id])
+
+  res.status(200).json({message: 'Meal deleted'});
+})
 
 app.listen(port, () => {
   console.log(`Server running on ${port}`)
