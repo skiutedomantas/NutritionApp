@@ -53,7 +53,7 @@ export function ProgressMeter({
       <View className="flex-row items-center justify-between">
         <Text className="text-[13px] font-semibold text-black">{label}</Text>
         <Text className="text-[12px] font-bold text-black">
-          {amount}
+          {parseFloat(amount).toFixed(1)}
           <Text className="font-normal text-black"> / {target}</Text>
         </Text>
       </View>

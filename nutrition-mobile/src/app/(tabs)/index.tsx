@@ -1,4 +1,5 @@
-import { Link, router } from "expo-router";
+import { router } from "expo-router";
+import type { Meal, Product, MealProduct, LoggedFood} from '@/context/NutritionContext'
 import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import { AppScreen, Card, Eyebrow, ProgressMeter } from "@/components/ui";

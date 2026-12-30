@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 
 import * as api from "../services/api";
 
-type Product = {
+export type Product = {
   id: number;
   name: string;
   calories: number;
@@ -18,13 +18,13 @@ type Product = {
   fat: number;
 };
 
-type Meal = {
+export type Meal = {
   id: number;
   name: string;
   created_at?: string;
 };
 
-type MealProduct = {
+export type MealProduct = {
   id: number;
   meal_id: number;
   product_id: number;
@@ -36,9 +36,9 @@ type MealProduct = {
   fat: number;
 };
 
-type NewProduct = Omit<Product, "id">;
+export type NewProduct = Omit<Product, "id">;
 
-type NewMeal = {
+export type NewMeal = {
   name: string;
   products: {
     product_id: number;
@@ -46,7 +46,7 @@ type NewMeal = {
   }[];
 };
 
-type LoggedFood = {
+export type LoggedFood = {
   log_id: number;
   log_date: string;
   meal_id: number | null;
