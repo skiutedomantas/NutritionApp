@@ -39,10 +39,20 @@ app.delete('/products/:id', async (req, res)=>{
   res.status(200).json({ message: 'Product deleted' });
   });
 
-
 app.get('/meals', async (req, res)=>{
   try {
     const result = await pool.query('SELECT * FROM meals');
+    res.json(result.rows);
+  } catch (error){
+      console.error(error);
+      res.status(500).json({ error: "Database error" });
+  }
+})
+
+app.get('/logged_food', async (req, res)=>{
+  const {date} = req.query;
+  try {
+    const result = await pool.query('SELECT * FROM logged_food WHERE log_date = $1', [date]);
     res.json(result.rows);
   } catch (error){
       console.error(error);

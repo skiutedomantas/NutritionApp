@@ -70,3 +70,10 @@ export async function removeMeal(id: number) {
 
   return handleResponse(response);
 }
+
+export async function getLoggedFood(formattedDate: string) {
+  const response = await fetch(
+    `${API_URL}/logged_food?date=${formattedDate}`
+  );
+  return handleResponse(response);
+}
