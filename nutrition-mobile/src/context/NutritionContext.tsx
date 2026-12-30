@@ -46,12 +46,24 @@ type NewMeal = {
   }[];
 };
 
+type LoggedFood = {
+  log_id: number;
+  log_date: string;
+  meal_id: number | null;
+  product_id: number | null;
+  quantity_grams: number | null;
+  meal_type: "breakfast" | "lunch" | "dinner" | "snack";
+};
+
 type NutritionContextType = {
   products: Product[];
   meals: Meal[];
   mealProducts: Record<number, MealProduct[]>;
   loading: boolean;
   error: string | null;
+  loggedFood: LoggedFood[];
+
+  getLoggedFood: (date: string) => Promise<void>;
 
   getProducts: () => Promise<void>;
   getMeals: () => Promise<void>;
@@ -74,9 +86,18 @@ export function NutritionProvider({ children }: { children: ReactNode }) {
   const [mealProducts, setMealProducts] = useState<
     Record<number, MealProduct[]>
   >({});
+  const [loggedFood, setLoggedFood] = useState<LoggedFood[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const today = new Date();
+
+  const date = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, "0"),
+    String(today.getDate()).padStart(2, "0"),
+  ].join("-");
 
   async function getProducts() {
     try {
@@ -186,10 +207,21 @@ export function NutritionProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function getLoggedFood(date: string){
+     try {
+      const data = await api.getLoggedFood(date);
+      setLoggedFood(data);
+      setError(null);
+    } catch (error) {
+      setError("Could not load logged food.");
+      throw error;
+    }
+  }
+
   useEffect(() => {
     async function loadData() {
       try {
-        await Promise.all([getProducts(), getMeals()]);
+        await Promise.all([getProducts(), getMeals(), getLoggedFood(date)]);
       } catch {
       } finally {
         setLoading(false);
@@ -207,6 +239,7 @@ export function NutritionProvider({ children }: { children: ReactNode }) {
         mealProducts,
         loading,
         error,
+        loggedFood,
         getProducts,
         getMeals,
         getMealProducts,
@@ -214,6 +247,7 @@ export function NutritionProvider({ children }: { children: ReactNode }) {
         addMeal,
         removeProduct,
         removeMeal,
+        getLoggedFood
       }}
     >
       {children}

@@ -1,4 +1,4 @@
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect } from "react";
 import { Pressable, Text, View } from "react-native";
 import { AppScreen, Card, Eyebrow, ProgressMeter } from "@/components/ui";
@@ -7,7 +7,7 @@ import { useNutrition } from "@/context/NutritionContext";
 
 export default function HomeScreen() {
 
-  const {meals, mealProducts, getMealProducts} = useNutrition();
+  const {meals, mealProducts, products, loggedFood, getMealProducts} = useNutrition();
   const totalNutrition = calculateDailyNutrition(meals, mealProducts);
   const nutritionProgress = calculateProgress(totalNutrition, targetNutrition);
 
@@ -74,37 +74,117 @@ export default function HomeScreen() {
 
       <View className="mb-3 mt-[25px] flex-row items-center justify-between">
         <Text className="text-[17px] font-bold text-black">Meals today</Text>
+        <View>
+
+        </View>
       </View>
       <Card className="px-[18px] py-1">
-        {meals.map((meal)=>{
-            const mealNutrition = calculateMealNutrition(meal.id, mealProducts);
-          return(
-            <MealSummary key={meal.id} title={meal.name} calories={mealNutrition.calories} />
-          )
-        })}
+        <MealCategory  category='breakfast' meals={meals} products={products} loggedFood={loggedFood} mealProducts={mealProducts}/>
+        <MealCategory  category='lunch' meals={meals} products={products} loggedFood={loggedFood} mealProducts={mealProducts}/>
       </Card>
     </AppScreen>
   );
 }
 
+type MealCategoryProps = {
+  category: "breakfast" | "lunch" | "dinner" | "snack";
+  meals: Meal[];
+  products: Product[];
+  mealProducts: Record<number, MealProduct[]>;
+  loggedFood: LoggedFood[];
+};
+
+function MealCategory({
+  meals,
+  products,
+  category,
+  mealProducts,
+  loggedFood,
+}: MealCategoryProps) {
+  const categoryFood = loggedFood.filter(
+    (food) => food.meal_type === category
+  );
+
+  return (
+    <View>
+      <View className="flex flex-row items-center gap-2">
+        <Text className="capitalize text-xl font-bold">
+          {category}
+        </Text>
+
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: "/mealLog",
+              params: { category },
+            })
+          }
+        >
+          <Text>+</Text>
+        </Pressable>
+      </View>
+
+      {categoryFood.map((food) => {
+        if (food.meal_id !== null) {
+          const meal = meals.find(
+            (meal) => meal.id === food.meal_id
+          );
+
+          if (!meal) return null;
+
+          const mealNutrition = calculateMealNutrition(
+            meal.id,
+            mealProducts
+          );
+
+          return (
+            <MealSummary
+              key={food.log_id}
+              title={meal.name}
+              calories={mealNutrition.calories}
+            />
+          );
+        }
+
+        if (food.product_id !== null) {
+          const product = products.find(
+            (product) => product.id === food.product_id
+          );
+
+          if (!product) return null;
+
+          const serving = (food.quantity_grams ?? 0) / 100;
+
+          const calories = product.calories * serving;
+
+          return (
+            <MealSummary
+              key={food.log_id}
+              title={product.name}
+              calories={calories}
+            />
+          );
+        }
+
+        return null;
+      })}
+    </View>
+  );
+}
+
 function MealSummary({
-  id,
   title,
-  detail,
   calories,
 }: {
-  id: string;
   title: string;
-  detail: string;
-  calories: string;
+  calories: number;
 }) {
   return (
-    <View key={id} className="min-h-[68px] flex-row items-center">
+    <View className=" p-4 flex-row items-center">
       <View className="ml-[11px] flex-1">
-        <Text className="text-[13px] font-bold text-black">{title}</Text>
-        <Text className="mt-[3px] text-[11px] text-black">{detail}</Text>
+        <Text className="text-[13px] font-medium text-black">{title}</Text>
       </View>
-      <Text className="text-[11px] font-semibold text-black">{calories}</Text>
+      <Text className="text-[11px] font-bold text-black">{calories} kcal</Text>
     </View>
   );
 }
