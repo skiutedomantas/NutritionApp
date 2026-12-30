@@ -8,7 +8,7 @@ import { useNutrition } from "@/context/NutritionContext";
 export default function HomeScreen() {
 
   const {meals, mealProducts, products, loggedFood, getMealProducts} = useNutrition();
-  const totalNutrition = calculateDailyNutrition(meals, mealProducts);
+  const totalNutrition = calculateDailyNutrition(meals, products, mealProducts, loggedFood);
   const nutritionProgress = calculateProgress(totalNutrition, targetNutrition);
 
   useEffect(() => {
