@@ -1,4 +1,13 @@
 const API_URL = process.env.EXPO_PUBLIC_API_URL;
+
+
+type NewLoggedFood = {
+  meal_id: number | null;
+  product_id: number | null;
+  quantity_grams: number | null;
+  meal_type: "breakfast" | "lunch" | "dinner" | "snack";
+};
+
   
 async function handleResponse(response: Response) {
   if (!response.ok) {
@@ -75,5 +84,25 @@ export async function getLoggedFood(formattedDate: string) {
   const response = await fetch(
     `${API_URL}/logged_food?date=${formattedDate}`
   );
+  return handleResponse(response);
+}
+
+export async function addLoggedFood(food: NewLoggedFood) {
+  const response = await fetch(`${API_URL}/logged_food`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(food),
+  });
+
+  return handleResponse(response);
+}
+
+export async function removeLoggedFood(id: number) {
+  const response = await fetch(`${API_URL}/logged_food/${id}`, {
+    method: "DELETE",
+  });
+
   return handleResponse(response);
 }

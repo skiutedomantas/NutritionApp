@@ -126,3 +126,31 @@ export function calculateProgress(
       fat: (totalNutrition.fat / targetNutrition.fat) * 100
   }
 }
+
+export function getFoodCalories(
+  food: LoggedFood,
+  products: Product[],
+  mealProducts: Record<number, MealProduct[]>
+): number {
+  if (food.meal_id !== null) {
+    const items = mealProducts[food.meal_id] ?? [];
+
+    return items.reduce((total, item) => {
+      return total + (item.quantity_grams / 100) * item.calories;
+    }, 0);
+  }
+
+  if (food.product_id !== null) {
+    const product = products.find(
+      (item) => item.id === food.product_id
+    );
+
+    if (!product) return 0;
+
+    return (
+      ((food.quantity_grams ?? 0) / 100) * product.calories
+    );
+  }
+
+  return 0;
+}

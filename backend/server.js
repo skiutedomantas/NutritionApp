@@ -140,6 +140,51 @@ app.delete('/meals/:id', async (req, res)=> {
   res.status(200).json({message: 'Meal deleted'});
 })
 
+app.post("/logged_food", async (req, res) => {
+  try {
+    const {
+      meal_id,
+      product_id,
+      quantity_grams,
+      meal_type,
+    } = req.body;
+
+    const result = await pool.query(
+      `INSERT INTO logged_food
+        (meal_id, product_id, quantity_grams, meal_type)
+       VALUES ($1, $2, $3, $4)
+       RETURNING *`,
+      [meal_id, product_id, quantity_grams, meal_type]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not log food." });
+  }
+});
+
+app.delete("/logged_food/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await pool.query(
+      "DELETE FROM logged_food WHERE log_id = $1 RETURNING *",
+      [id]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Logged food not found." });
+    }
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not remove logged food." });
+  }
+});
+
+
 app.listen(port, () => {
   console.log(`Server running on ${port}`)
 })
