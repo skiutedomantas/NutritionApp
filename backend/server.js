@@ -30,6 +30,78 @@ app.post('/products', async (req, res)=>{
       res.status(201).json(result.rows[0]);
 })
 
+app.post('/products/import-open-food-facts', async (req, res) => {
+  const {
+      external_id,
+      name,
+      calories,
+      protein,
+      carbs,
+      fat,
+      quantity_grams,
+      meal_type,
+  } = req.body;
+
+  const parsedQuantity = Number(quantity_grams);
+
+  if (
+      !external_id ||
+      typeof name !== "string" ||
+      !name.trim() ||
+      !Number.isFinite(parsedQuantity) ||
+      parsedQuantity <= 0 ||
+      !["breakfast", "lunch", "dinner", "snack"].includes(meal_type)
+  ) {
+      return res.status(400).json({ error: "Invalid Open Food Facts product." });
+  }
+
+  const client = await pool.connect();
+
+  try {
+      await client.query("BEGIN");
+
+      const existingProduct = await client.query(
+        "SELECT * FROM products WHERE external_id = $1",
+        [external_id]
+      );
+
+      let product = existingProduct.rows[0];
+
+      if (!product) {
+        const insertedProduct = await client.query(
+          `INSERT INTO products
+            (external_id, name, calories, protein, carbs, fat)
+           VALUES ($1, $2, $3, $4, $5, $6)
+           RETURNING *`,
+          [external_id, name.trim(), calories, protein, carbs, fat]
+        );
+
+        product = insertedProduct.rows[0];
+      }
+
+      const loggedFood = await client.query(
+        `INSERT INTO logged_food
+          (meal_id, product_id, quantity_grams, meal_type)
+         VALUES (NULL, $1, $2, $3)
+         RETURNING *`,
+        [product.id, parsedQuantity, meal_type]
+      );
+
+      await client.query("COMMIT");
+
+      res.status(201).json({
+        product,
+        loggedFood: loggedFood.rows[0],
+      });
+  } catch (error) {
+      await client.query("ROLLBACK");
+      console.error(error);
+      res.status(500).json({ error: "Could not import Open Food Facts product." });
+  } finally {
+      client.release();
+  }
+});
+
 app.delete('/products/:id', async (req, res)=>{
   const id = req.params.id;
 

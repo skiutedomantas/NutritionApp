@@ -51,6 +51,27 @@ export async function addProduct(newProduct: {
   return handleResponse(response);
 }
 
+export async function importOpenFoodFactsProduct(product: {
+  external_id: string;
+  name: string;
+  calories: number | null;
+  protein: number | null;
+  carbs: number | null;
+  fat: number | null;
+  quantity_grams: number;
+  meal_type: "breakfast" | "lunch" | "dinner" | "snack";
+}) {
+  const response = await fetch(`${API_URL}/products/import-open-food-facts`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(product),
+  });
+
+  return handleResponse(response);
+}
+
 export async function addMeal(newMeal: {
   name: string;
   products: { product_id: number; quantity_grams: number }[];
