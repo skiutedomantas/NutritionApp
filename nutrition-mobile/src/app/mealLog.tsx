@@ -115,7 +115,6 @@ export default function MealLog() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 32 }}
       >
-        {/* Header */}
         <View className="mb-6 flex-row items-center gap-3">
           <Pressable onPress={() => router.replace("/(tabs)")}>
             <Text className="text-2xl text-ink">‹</Text>
@@ -126,7 +125,6 @@ export default function MealLog() {
           </Text>
         </View>
 
-        {/* Meals / Products toggle */}
         <View className="mb-4 flex-row rounded-xl bg-track p-1">
           <Pressable
             onPress={() => {
@@ -206,7 +204,6 @@ export default function MealLog() {
               </>
             ) : (
               <>
-                {/* LOCAL PRODUCTS */}
                 <Text className="mb-3 text-lg font-bold text-ink">
                   Your products
                 </Text>
@@ -269,7 +266,6 @@ export default function MealLog() {
                   </Text>
                 )}
 
-                {/* OPEN FOOD FACTS */}
                 <View className="mt-5">
                   <Text className="mb-1 text-lg font-bold text-ink">
                     Open Food Facts
@@ -365,7 +361,6 @@ export default function MealLog() {
           </Card>
         )}
 
-        {/* Create custom food */}
         <View className="my-4 gap-3">
           <Pressable
             onPress={() => router.push("/addMeal")}
@@ -386,7 +381,6 @@ export default function MealLog() {
           </Pressable>
         </View>
 
-        {/* Logged food */}
         <Text className="mb-3 text-xl font-bold capitalize text-ink">
           Logged {category}
         </Text>

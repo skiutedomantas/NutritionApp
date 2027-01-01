@@ -7,6 +7,7 @@ import {
   ScrollView,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
 import { useProductSearch } from "@/hooks/useProductSearch";
@@ -100,10 +101,22 @@ export default function AddMeal() {
   }
 
   return (
-    <ScrollView className="flex-1 p-5">
-      <Text className="mb-4 text-2xl font-bold">
-        Create a meal
-      </Text>
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName="px-5 pb-8 pt-3"
+        keyboardShouldPersistTaps="handled"
+      >
+        <Pressable
+          onPress={() => router.back()}
+          className="mb-4 self-start rounded-lg bg-gray-200 px-3 py-2"
+        >
+          <Text className="font-semibold text-ink">Back</Text>
+        </Pressable>
+
+        <Text className="mb-4 text-2xl font-bold">
+          Create a meal
+        </Text>
 
       <Text className="mb-2 font-semibold">Meal name</Text>
 
@@ -191,15 +204,16 @@ export default function AddMeal() {
         }
       )}
 
-      <Pressable
-        onPress={handleSaveMeal}
-        disabled={saving}
-        className="mb-10 mt-6 rounded-lg bg-green-600 p-4"
-      >
-        <Text className="text-center font-bold text-white">
-          {saving ? "Saving..." : "Save Meal"}
-        </Text>
-      </Pressable>
-    </ScrollView>
+        <Pressable
+          onPress={handleSaveMeal}
+          disabled={saving}
+          className="mb-10 mt-6 rounded-lg bg-green-600 p-4"
+        >
+          <Text className="text-center font-bold text-white">
+            {saving ? "Saving..." : "Save Meal"}
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
   );
 }

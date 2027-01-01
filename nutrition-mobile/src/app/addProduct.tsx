@@ -6,6 +6,8 @@ import {
   Pressable,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
 
 import { addProduct } from "@/services/api";
 
@@ -45,10 +47,18 @@ export default function AddProduct() {
   }
 
   return (
-    <View className="flex-1 gap-4 p-5">
-      <Text className="text-2xl font-bold">
-        Add Product
-      </Text>
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <View className="flex-1 gap-4 px-5 pb-5 pt-3">
+        <Pressable
+          onPress={() => router.back()}
+          className="self-start rounded-lg bg-gray-200 px-3 py-2"
+        >
+          <Text className="font-semibold text-ink">Back</Text>
+        </Pressable>
+
+        <Text className="text-2xl font-bold">
+          Add Product
+        </Text>
 
       <TextInput
         placeholder="Product name"
@@ -89,14 +99,15 @@ export default function AddProduct() {
         className="rounded-lg border border-gray-300 p-3"
       />
 
-      <Pressable
-        onPress={handleSubmit}
-        className="rounded-lg bg-black p-4"
-      >
-        <Text className="text-center font-bold text-white">
-          Add Product
-        </Text>
-      </Pressable>
-    </View>
+        <Pressable
+          onPress={handleSubmit}
+          className="rounded-lg bg-black p-4"
+        >
+          <Text className="text-center font-bold text-white">
+            Add Product
+          </Text>
+        </Pressable>
+      </View>
+    </SafeAreaView>
   );
 }
