@@ -31,6 +31,21 @@ type OFFSearchResponse = {
 };
 
 const BASE_URL = "https://world.openfoodfacts.org";
+const FALLBACK_BASE_URL = "https://world.openfoodfacts.net";
+const USER_AGENT =
+  "NutritionApp/1.0 skiutedomantas/NutritionApp";
+
+async function fetchOpenFoodFactsSearch(
+  baseUrl: string,
+  params: URLSearchParams
+) {
+  return fetch(`${baseUrl}/cgi/search.pl?${params.toString()}`, {
+    headers: {
+      Accept: "application/json",
+      "User-Agent": USER_AGENT,
+    },
+  });
+}
 
 export async function searchOpenFoodFactsProducts(
   searchTerm: string,
@@ -56,16 +71,11 @@ export async function searchOpenFoodFactsProducts(
     ].join(","),
   });
 
-  const response = await fetch(
-    `${BASE_URL}/cgi/search.pl?${params.toString()}`,
-    {
-      headers: {
-        Accept: "application/json",
-        "User-Agent":
-          "NutritionApp/1.0 skiutedomantas/NutritionApp",
-      },
-    }
-  );
+  let response = await fetchOpenFoodFactsSearch(BASE_URL, params);
+
+  if (response.status === 503) {
+    response = await fetchOpenFoodFactsSearch(FALLBACK_BASE_URL, params);
+  }
 
   if (!response.ok) {
     throw new Error(
