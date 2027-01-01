@@ -127,3 +127,27 @@ export async function removeLoggedFood(id: number) {
 
   return handleResponse(response);
 }
+
+export async function getCalorieProgress(startDate: string, endDate: string) {
+  const response = await fetch(
+    `${API_URL}/progress/calories?start_date=${startDate}&end_date=${endDate}`
+  );
+  return handleResponse(response);
+}
+
+export async function getWeightEntries() {
+  const response = await fetch(`${API_URL}/weight`);
+  return handleResponse(response);
+}
+
+export async function addWeight(weight: number, loggedDate: string) {
+  const response = await fetch(`${API_URL}/weight`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ weight, logged_date: loggedDate }),
+  });
+
+  return handleResponse(response);
+}

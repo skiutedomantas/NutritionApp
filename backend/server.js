@@ -132,6 +132,94 @@ app.get('/logged_food', async (req, res)=>{
   }
 })
 
+app.get('/progress/calories', async (req, res) => {
+  const { start_date, end_date } = req.query;
+
+  if (!start_date || !end_date) {
+    return res.status(400).json({ error: "Start and end dates are required." });
+  }
+
+  try {
+    const result = await pool.query(
+      `WITH daily_calories AS (
+        SELECT
+          lf.log_date,
+          CASE
+            WHEN lf.meal_id IS NOT NULL THEN (
+              SELECT COALESCE(SUM(mp.quantity_grams * p.calories / 100), 0)
+              FROM meal_products mp
+              JOIN products p ON p.id = mp.product_id
+              WHERE mp.meal_id = lf.meal_id
+            )
+            WHEN lf.product_id IS NOT NULL THEN (
+              COALESCE(p.calories, 0) * COALESCE(lf.quantity_grams, 0) / 100
+            )
+            ELSE 0
+          END AS calories
+        FROM logged_food lf
+        LEFT JOIN products p ON p.id = lf.product_id
+        WHERE lf.log_date BETWEEN $1::date AND $2::date
+      )
+      SELECT
+        to_char(day, 'YYYY-MM-DD') AS date,
+        COALESCE(SUM(daily_calories.calories), 0)::float AS calories
+      FROM generate_series($1::date, $2::date, '1 day') AS day
+      LEFT JOIN daily_calories ON daily_calories.log_date = day::date
+      GROUP BY day
+      ORDER BY day`,
+      [start_date, end_date]
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not load calorie progress." });
+  }
+});
+
+app.get('/weight', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+        id,
+        weight,
+        to_char(logged_date, 'YYYY-MM-DD') AS logged_date
+       FROM weight_entries
+       ORDER BY logged_date ASC, id ASC`
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not load weight entries." });
+  }
+});
+
+app.post('/weight', async (req, res) => {
+  const weight = Number(req.body.weight);
+  const logged_date = req.body.logged_date;
+
+  if (!Number.isFinite(weight) || weight <= 0 || !logged_date) {
+    return res.status(400).json({ error: "A valid weight and date are required." });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO weight_entries (weight, logged_date)
+       VALUES ($1, $2)
+       RETURNING
+         id,
+         weight,
+         to_char(logged_date, 'YYYY-MM-DD') AS logged_date`,
+      [weight, logged_date]
+    );
+
+    res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Could not log weight." });
+  }
+});
+
 app.get('/meal_products/:id', async (req, res)=>{
   const id = req.params.id;
 
